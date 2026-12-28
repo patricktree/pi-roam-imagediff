@@ -1,12 +1,12 @@
 {
-	"name": "pi-imagediff",
+	"name": "pi-roam-imagediff",
 	"version": "0.1.0",
 	"description": "Review changed images in a session's git repository: side by side, swipe, onion skin, blink and a diff mask, with jumps to the regions that changed. Accept or revert each image, commit at the end, and comment on a region to the session's agent.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
 	"license": "MIT",
-	"repository": "github:patricktree/pi-imagediff",
+	"repository": "github:patricktree/pi-roam-imagediff",
 	"type": "module",
 	"exports": {
 		"./contract": "./contract.ts"
