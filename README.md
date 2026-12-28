@@ -42,17 +42,33 @@ With the pane focused:
 | `u` | undo accept |
 | `r` | revert |
 | `1` to `5` | side by side, swipe, onion skin, blink, diff |
-| space | show the other image (blink: pause) |
+| space | swipe, onion skin, blink: hold the last commit's image, press again to go back |
 | `c` | comment mode: drag a box |
 | `f`, `+`, `-` | fit, zoom in, zoom out |
 | Escape | drop the box |
 
-## Rules
+## Access and limits
 
-- Present in the session: who may open the review (a person or an agent with a row there).
-- Reading needs Read on the session's machine, inside the session's folders. Accepting, reverting and committing need Use (an agent: Work).
-- Git runs on the session's machine with no optional locks, no prompts, no pager and no fsmonitor while it reads; the commit runs the repository's hooks, for at most 15 minutes.
-- An image side is at most 32 MB. Images are decoded in the page with no color conversion, so equal files compare equal.
+### Who can do what
+
+| To do this | You need |
+| --- | --- |
+| Open the pane | to be a member of the session |
+| Look at images | **Read** on the session's machine; the repository must be inside the session's folders |
+| Look at images in any repository on the machine | **Use** on the machine |
+| Accept, undo accept, revert or commit | **Use** on the machine |
+
+An agent needs **Work** on the machine, both to look and to change.
+
+### How git runs
+
+- **Looking at images** never asks for a password, never blocks another git command, and doesn't start the repository's fsmonitor. Git can still run clean filters set in its configuration, so open the pane only on repositories you trust.
+- **Committing** works like `git commit` in a terminal: the repository's hooks run, and can refuse the commit. It stops after 15 minutes.
+
+### Limits
+
+- Each version of an image can be at most 32 MB.
+- Colors are compared exactly as stored in the file. Color profiles are ignored, so a change in the profile alone doesn't show.
 
 ## Develop
 
