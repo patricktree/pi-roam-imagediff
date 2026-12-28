@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "patricktree.imagediff",
+	"version": "0.1.0",
+	"title": "Image diff",
+	"description": "Review changed images in a session's git repository: side by side, swipe, onion skin, blink and a diff mask, with jumps to the regions that changed. Accept or revert each image, commit at the end, and comment on a region to the session's agent.",
+	"icon": "image",
+	"requires": ["pi.environments", "pi.files", "pi.sessions", "pi.transcript"]
+}

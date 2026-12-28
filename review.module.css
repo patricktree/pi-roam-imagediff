@@ -1,0 +1,516 @@
+/*
+ * The Image changes pane: its head, the queue (the list and the commit) beside the viewer, the viewer's controls and
+ * facts, and its stage (side by side in two scrolling columns, or the sides overlaid in one), with the changes' boxes,
+ * the strip of marks, the diff mask and the comment's box. Elanor's tokens, and a few marks of the review's own colors.
+ */
+
+.pane {
+	container: imagediff / inline-size;
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+	outline: none;
+}
+
+.note,
+.keys {
+	color: var(--semantic-color-text-secondary);
+}
+
+.keys {
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.warning {
+	color: var(--semantic-color-text-negative);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.committed {
+	color: var(--semantic-color-text-positive);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: var(--semantic-dimension-size-medium);
+}
+
+.headIcon {
+	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+}
+
+.branch {
+	display: flex;
+	flex: 1 1 auto;
+	column-gap: 1ch;
+	min-inline-size: 0;
+	font: var(--semantic-typography-code-secondary);
+}
+
+.branch > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.branch > span + span {
+	flex: none;
+	max-inline-size: 40%;
+	color: var(--semantic-color-text-secondary);
+}
+
+/* The queue beside the viewer; in a narrow pane over it. */
+.split {
+	display: grid;
+	flex: 1 1 0;
+	grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+	gap: var(--semantic-dimension-space-gap-medium);
+	min-block-size: 0;
+}
+
+@container imagediff (inline-size < 720px) {
+	.split {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 32%) minmax(0, 1fr);
+	}
+}
+
+.navigator {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	min-block-size: 0;
+	overflow: auto;
+	padding-inline-end: var(--semantic-dimension-space-padding-x-small);
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.listLabel {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.items {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas: "name badge" "file file";
+	column-gap: var(--semantic-dimension-space-gap-small);
+	inline-size: 100%;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	border: none;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	text-align: start;
+	cursor: pointer;
+}
+
+.item:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.item[aria-current="true"] {
+	background: var(--semantic-color-background-fill-secondary-information);
+	color: var(--semantic-color-text-on-secondary-fill-information);
+}
+
+.itemName {
+	grid-area: name;
+	overflow: hidden;
+	font: var(--semantic-typography-ui-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.itemFile {
+	grid-area: file;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.badge {
+	grid-area: badge;
+	align-self: center;
+	padding: 0 var(--semantic-dimension-space-padding-x-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.badge_modified {
+	background: var(--semantic-color-background-fill-secondary-warning);
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.badge_added {
+	background: var(--semantic-color-background-fill-secondary-positive);
+	color: var(--semantic-color-text-positive);
+}
+
+.badge_deleted {
+	background: var(--semantic-color-background-fill-secondary-negative);
+	color: var(--semantic-color-text-negative);
+}
+
+.commit {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding-block-start: var(--semantic-dimension-space-padding-small);
+	border-block-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+
+.output {
+	max-block-size: 240px;
+	margin: 0;
+	overflow: auto;
+	padding: var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-secondary-negative);
+	font: var(--semantic-typography-code-secondary);
+	white-space: pre-wrap;
+}
+
+.imageHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.imageName {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.subject {
+	font: var(--semantic-typography-ui-primary);
+}
+
+.path {
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-code-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.hinted {
+	display: inline-flex;
+}
+
+.glyph {
+	inline-size: 1.2em;
+	font: var(--semantic-typography-ui-primary);
+	line-height: 1;
+	text-align: center;
+}
+
+.scale {
+	min-inline-size: 4ch;
+	font: var(--semantic-typography-ui-tertiary);
+	text-align: center;
+}
+
+.regionAt {
+	min-inline-size: 12ch;
+	font: var(--semantic-typography-ui-tertiary);
+	text-align: center;
+}
+
+.changed {
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.inserted {
+	color: var(--semantic-color-text-positive);
+}
+
+.removed {
+	color: var(--semantic-color-text-negative);
+}
+
+.viewer {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-block-size: 0;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small) var(--semantic-dimension-space-gap-medium);
+}
+
+.facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.fact {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.commentForm {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding: var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-secondary-information);
+}
+
+.stage {
+	display: flex;
+	flex: 1 1 0;
+	min-block-size: 200px;
+	min-inline-size: 0;
+}
+
+.columns {
+	display: grid;
+	flex: 1 1 0;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 0;
+}
+
+.column {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.columnLabel {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.columnBody,
+.overlaidBody {
+	display: flex;
+	flex: 1 1 0;
+	gap: 2px;
+	min-block-size: 0;
+}
+
+.overlaid {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.slider {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.slider input {
+	inline-size: min(320px, 50%);
+}
+
+.scroller {
+	position: relative;
+	flex: 1 1 0;
+	min-inline-size: 0;
+	overflow: auto;
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	/* A checkerboard shows where an image is transparent. */
+	background: repeating-conic-gradient(#8881 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+}
+
+.canvas {
+	position: relative;
+	flex: none;
+}
+
+.layers {
+	position: absolute;
+	inset: 0;
+}
+
+.image {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: auto;
+	block-size: auto;
+	transform: scale(var(--scale));
+	transform-origin: 0 0;
+	image-rendering: auto;
+	user-select: none;
+}
+
+/* Past 1:1 every pixel shows as a square. */
+.canvas[style*="--scale: 1."] .image,
+.canvas[style*="--scale: 2"] .image,
+.canvas[style*="--scale: 3"] .image,
+.canvas[style*="--scale: 4"] .image,
+.canvas[style*="--scale: 6"] .image,
+.canvas[style*="--scale: 8"] .image {
+	image-rendering: pixelated;
+}
+
+.missing {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--semantic-color-text-secondary);
+}
+
+.maskStrip {
+	position: absolute;
+	inset-inline-start: 0;
+	block-size: auto;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+.swipeLine {
+	position: absolute;
+	inset-block: 0;
+	inline-size: 2px;
+	margin-inline-start: -1px;
+	background: #0a84ff;
+	box-shadow: 0 0 0 1px #fff8;
+	pointer-events: none;
+}
+
+.box {
+	position: absolute;
+	border: 2px solid #ff9f0a;
+	border-radius: 3px;
+	pointer-events: none;
+}
+
+.box_inserted {
+	border-color: #30d158;
+}
+
+.box_removed {
+	border-color: #ff453a;
+}
+
+.boxFlat {
+	border-width: 2px 0 0;
+	border-style: dashed;
+}
+
+.boxActive {
+	border-width: 3px;
+	box-shadow:
+		0 0 0 2px #fff,
+		0 0 0 9999px #0003;
+}
+
+.boxFlat.boxActive {
+	border-width: 3px 0 0;
+}
+
+.picker {
+	position: absolute;
+	inset: 0;
+	cursor: crosshair;
+	touch-action: none;
+}
+
+.pickedBox {
+	position: absolute;
+	border: 2px dashed #0a84ff;
+	background: #0a84ff22;
+	pointer-events: none;
+}
+
+.marks {
+	position: relative;
+	flex: none;
+	inline-size: 12px;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	cursor: pointer;
+}
+
+.markView {
+	position: absolute;
+	inset-inline: 0;
+	border-radius: 2px;
+	background: #8884;
+	pointer-events: none;
+}
+
+.mark {
+	position: absolute;
+	inset-inline: 2px;
+	border-radius: 1px;
+	background: #ff9f0a;
+	pointer-events: none;
+}
+
+.mark_inserted {
+	background: #30d158;
+}
+
+.mark_removed {
+	background: #ff453a;
+}
+
+.markActive {
+	inset-inline: 0;
+	outline: 2px solid #0a84ff;
+}
