@@ -454,9 +454,8 @@
 
 .boxActive {
 	border-width: 3px;
-	box-shadow:
-		0 0 0 2px #fff,
-		0 0 0 9999px #0003;
+	/* A ring in the color of its mark on the strip. The rest of the image keeps its colors: nothing dims it. */
+	box-shadow: 0 0 0 3px #0a84ff;
 }
 
 .boxFlat.boxActive {

@@ -166,6 +166,8 @@ function Queue({
 	const [flipped, setFlipped] = useState(false);
 	const [commenting, setCommenting] = useState(false);
 	const [box, setBox] = useState<Rect | undefined>(undefined);
+	// Kept here, not in the commit's form: a commit of the last images takes the form away.
+	const [outcome, setOutcome] = useState<CommitOutcome | undefined>(undefined);
 	const pair = useImagePair(review, location, current, reads);
 	// A new image starts at its first change, with no box.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: resets when the picked image changes
@@ -288,15 +290,29 @@ function Queue({
 			{read.cut ? <Text className={styles.note}>{t("cut")}</Text> : null}
 			<ErrorLine text={action.error} />
 			{images.length === 0 ? (
-				<Text className={styles.note} data-imagediff-empty="">
-					{t("noImages")}
-				</Text>
+				<>
+					{outcome?.ok === true ? (
+						<Text className={styles.committed} data-imagediff-committed="">
+							{outcome.text}
+						</Text>
+					) : null}
+					<Text className={styles.note} data-imagediff-empty="">
+						{t("noImages")}
+					</Text>
+				</>
 			) : (
 				<div className={styles.split}>
 					<div className={styles.navigator}>
 						<ImageList current={current} images={toReview} label={t("toReview")} onPick={pick} />
 						<ImageList current={current} images={accepted} label={t("accepted")} onPick={pick} />
-						<CommitForm accepted={accepted} location={location} onCommitted={onChanged} review={review} />
+						<CommitForm
+							accepted={accepted}
+							location={location}
+							onCommitted={onChanged}
+							onOutcome={setOutcome}
+							outcome={outcome}
+							review={review}
+						/>
 						<Text className={styles.keys}>{t("keys")}</Text>
 					</div>
 					<div className={styles.main}>
@@ -479,35 +495,41 @@ function ImageHead({
 	);
 }
 
+/** How the last commit ended: made (its words), or refused (the command's output). */
+type CommitOutcome = { readonly ok: boolean; readonly text: string };
+
 /** The commit of the accepted images: its message (made from their tests' names until the reader edits it) and Commit. */
 function CommitForm({
 	accepted,
 	location,
 	review,
+	outcome,
+	onOutcome,
 	onCommitted,
 }: {
 	readonly accepted: readonly ChangedImage[];
 	readonly location: Location;
 	readonly review: Review;
+	readonly outcome: CommitOutcome | undefined;
+	readonly onOutcome: (outcome: CommitOutcome | undefined) => void;
 	readonly onCommitted: () => void;
 }) {
 	const { t } = useMessages(messages);
 	const suggested = useMemo(() => suggestedMessage(accepted), [accepted]);
 	const [typed, setTyped] = useState<string | undefined>(undefined);
-	const [outcome, setOutcome] = useState<{ readonly ok: boolean; readonly text: string } | undefined>(undefined);
 	const action = useAction();
 	if (accepted.length === 0 && outcome === undefined) return null;
 	const message = typed ?? suggested;
 	const commit = async () => {
-		setOutcome(undefined);
+		onOutcome(undefined);
 		const paths = accepted.map((image) => image.path);
 		const done = await action.run((ctx) => review.commit({ at: location, paths, message: message.trim() }, ctx));
 		if (done.kind !== "done") return;
 		if (done.value.kind === "committed") {
-			setOutcome({ ok: true, text: t("committed", done.value.short) });
+			onOutcome({ ok: true, text: t("committed", done.value.short) });
 			setTyped(undefined);
 			onCommitted();
-		} else setOutcome({ ok: false, text: done.value.output });
+		} else onOutcome({ ok: false, text: done.value.output });
 	};
 	return (
 		<div className={styles.commit} data-imagediff-commit="">
