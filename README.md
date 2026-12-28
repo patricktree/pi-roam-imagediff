@@ -4,6 +4,8 @@ Review changed images in a session's git repository: side by side, swipe, onion 
 
 Made for visual regression snapshots (Playwright's `toHaveScreenshot`, after `--update-snapshots`), and works for any image in a git working copy.
 
+![Two versions of a page side by side: the one inserted card is boxed in green, the cards below it only moved and aren't marked](docs/media/side-by-side.png)
+
 ## For people
 
 Open **Image changes** from the `+` menu of a session's area. The pane shows the changed images of the git repository the session's conversation works in: the last commit's image (`HEAD`) against the working copy's.
@@ -14,11 +16,27 @@ Open **Image changes** from the `+` menu of a session's area. The pane shows the
 - **Comment** (or **Comment on this change**): drag a box on the new image, write what the agent should do ("mask this counter", "the selector broke"), and **Send to agent**. It goes to the session's agent as your own message, naming the file and the box in pixels.
 - The pane reads the repository as it opens, on Refresh, after each of its own changes and at each end of the agent's turn.
 
+Accept images and commit them:
+
+![Three images are accepted one after the other, then committed](docs/media/accept-and-commit.gif)
+
+Comment on a part of an image:
+
+![A box is dragged around a price, a comment is typed and sent to the agent](docs/media/comment-to-agent.gif)
+
 ### How it compares
 
 Rows are compared the way a text diff compares lines. Every row of both images is hashed, the rows that occur once in each image anchor the alignment (patience diff), and the stretches between them are aligned by Myers' algorithm. So content inserted into a tall full-page screenshot reads as one insertion, and everything below it that only moved counts as unchanged. Inside a changed stretch, rows are paired and compared pixel by pixel. Every difference counts: there's no tolerance and no anti-aliasing allowance.
 
 Each change is a region: **changed** (orange), **inserted** (green, rows only the new image has) or **removed** (red, rows only the old one had; a dashed line on the new image where they were).
+
+Step through the changes with `n` and `p`:
+
+![Stepping from a removed job to an inserted one](docs/media/step-through-changes.gif)
+
+The five modes on the same image:
+
+![Side by side, swipe, onion skin, blink and diff, one after the other](docs/media/compare-modes.gif)
 
 | Mode | Shows |
 | --- | --- |
@@ -27,6 +45,10 @@ Each change is a region: **changed** (orange), **inserted** (green, rows only th
 | Onion skin | the new image over the old one, at an opacity you choose |
 | Blink | old and new in turn, twice a second |
 | Diff | the new image dimmed, every changed pixel in magenta |
+
+Even a small change stands out in Diff:
+
+![The diff mode: the page is dimmed, the changed price is magenta](docs/media/diff-mask.png)
 
 The strip beside the images marks every change along the whole height. A click scrolls there, and Previous and Next step through the changes one by one.
 
