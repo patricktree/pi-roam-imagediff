@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1]
+
+### Added
+
+- "Sent to the agent." shows for a few seconds after a comment is sent.
+
+### Fixed
+
+- The box of a change that reaches an image's edge is no longer cut off.
+- The confirmation of a commit stays when it was the last changed images, and the current change no longer dims the rest of the image.
+
 ## [0.1.0]
 
 ### Added
