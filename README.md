@@ -4,7 +4,7 @@ Review changed images in a session's git repository: side by side, swipe, onion 
 
 Made for visual regression snapshots (Playwright's `toHaveScreenshot`, after `--update-snapshots`), and works for any image in a git working copy.
 
-![Two versions of a page side by side: the one inserted card is boxed in green, the cards below it only moved and aren't marked](docs/media/side-by-side.png)
+![A checkout gains a card. A pixel diff flags everything below it, the plugin flags one row. The change is accepted, then a box is drawn on it and a comment is sent to the agent.](docs/media/promo.gif)
 
 ## Install
 
@@ -23,7 +23,7 @@ Open **Image changes** from the `+` menu of a session's area. The pane shows the
 - **The queue**: on the left, the images to review, then the accepted ones, each under its test's name (`snapshots/arwag.spec.js/…png` reads `arwag`). Accept, Undo accept and Revert move on to the next image to review.
 - **Accept** stages the image (`git add`). **Undo accept** unstages it. **Revert** restores the last commit's image (`git restore --source=HEAD`); an image that is new since then is removed from the disk.
 - **Commit** commits the accepted images alone (`git commit --only`), with a message made from their tests' names that you can edit. The repository's hooks run, and a refusal shows their output.
-- **Comment** (or **Comment on this change**): drag a box on the new image, write what the agent should do ("mask this counter", "the selector broke"), and **Send to agent**. It goes to the session's agent as your own message, naming the file and the box in pixels.
+- **Comment** (or **Comment on this change**): drag a box on the new image, write what the agent should do ("mask this counter", "the selector broke"), and **Send to agent**. It goes to the session's agent as your own message, naming the file and the box in pixels. The pane says so once it is sent.
 - The pane reads the repository as it opens, on Refresh, after each of its own changes and at each end of the agent's turn.
 
 Accept images and commit them:
@@ -39,6 +39,8 @@ Comment on a part of an image:
 Rows are compared the way a text diff compares lines. Every row of both images is hashed, the rows that occur once in each image anchor the alignment (patience diff), and the stretches between them are aligned by Myers' algorithm. So content inserted into a tall full-page screenshot reads as one insertion, and everything below it that only moved counts as unchanged. Inside a changed stretch, rows are paired and compared pixel by pixel. Every difference counts: there's no tolerance and no anti-aliasing allowance.
 
 Each change is a region: **changed** (orange), **inserted** (green, rows only the new image has) or **removed** (red, rows only the old one had; a dashed line on the new image where they were).
+
+![Two versions of a page side by side: the one inserted card is boxed in green, the cards below it only moved and aren't marked](docs/media/side-by-side.png)
 
 Step through the changes with `n` and `p`:
 
