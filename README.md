@@ -6,6 +6,16 @@ Made for visual regression snapshots (Playwright's `toHaveScreenshot`, after `--
 
 ![Two versions of a page side by side: the one inserted card is boxed in green, the cards below it only moved and aren't marked](docs/media/side-by-side.png)
 
+## Install
+
+```sh
+pi-roam plugin install git:github.com/patricktree/pi-roam-imagediff
+```
+
+Or open the Plugins page in Pi Roam, choose **Add plugin** and enter `git:github.com/patricktree/pi-roam-imagediff`. It needs Pi Roam 1.12 or newer.
+
+To update it later, run `pi-roam plugin update git:github.com/patricktree/pi-roam-imagediff`.
+
 ## For people
 
 Open **Image changes** from the `+` menu of a session's area. The pane shows the changed images of the git repository the session's conversation works in: the last commit's image (`HEAD`) against the working copy's.
