@@ -2,9 +2,11 @@
 
 Review changed images in a session's git repository: side by side, swipe, onion skin, blink and a diff mask, with jumps to the regions that changed. Accept or revert each image, commit at the end, and comment on a region to the session's agent.
 
+It shows what changed, not what moved: if something is added to a page, only that is marked, not everything it pushes down.
+
 Made for visual regression snapshots (Playwright's `toHaveScreenshot`, after `--update-snapshots`), and works for any image in a git working copy.
 
-![A checkout gains a card. A pixel diff flags everything below it, the plugin flags one row. The change is accepted, then a box is drawn on it and a comment is sent to the agent.](docs/media/promo.gif)
+![A checkout gains a card. A pixel diff flags everything below it, the plugin flags only the new card. The change is accepted, then a box is drawn on it and a comment is sent to the agent.](docs/media/promo.gif)
 
 ## Install
 
@@ -36,9 +38,13 @@ Comment on a part of an image:
 
 ### How it compares
 
-Rows are compared the way a text diff compares lines. Every row of both images is hashed, the rows that occur once in each image anchor the alignment (patience diff), and the stretches between them are aligned by Myers' algorithm. So content inserted into a tall full-page screenshot reads as one insertion, and everything below it that only moved counts as unchanged. Inside a changed stretch, rows are paired and compared pixel by pixel. Every difference counts: there's no tolerance and no anti-aliasing allowance.
+Content that only moved up or down isn't marked as changed. To find it, the plugin matches the two images from top to bottom, one line of pixels at a time, the way a text diff matches lines of text. What doesn't match is then compared pixel by pixel, and every difference counts, however small.
 
-Each change is a region: **changed** (orange), **inserted** (green, rows only the new image has) or **removed** (red, rows only the old one had; a dashed line on the new image where they were).
+Each change is one of three kinds:
+
+- **Changed** (orange): different in both images
+- **Inserted** (green): only in the new image
+- **Removed** (red): only in the old image, with a dashed line in the new one where it was
 
 ![Two versions of a page side by side: the one inserted card is boxed in green, the cards below it only moved and aren't marked](docs/media/side-by-side.png)
 
@@ -52,7 +58,7 @@ The five modes on the same image:
 
 | Mode | Shows |
 | --- | --- |
-| Side by side | both images, scrolled together through the alignment, so moved content stays level |
+| Side by side | both images, scrolled together so that matching content stays next to each other |
 | Swipe | the new image over the old one, cut at a line you drag |
 | Onion skin | the new image over the old one, at an opacity you choose |
 | Blink | old and new in turn, twice a second |
