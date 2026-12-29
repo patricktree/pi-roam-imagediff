@@ -34,6 +34,9 @@ import { MODES, type Mode, Viewer, type Zoom } from "./viewer.tsx";
 /** What the pane reads of the review object: nothing followed, only its methods. */
 const NO_READ = [] as const;
 
+/** How long "Sent to the agent." shows, in milliseconds. */
+const SENT_MS = 6000;
+
 /** The pane for session `session`'s view of conversation `conversation`. */
 export function ImagesPane({ session, conversation }: SidePartProps<undefined>) {
 	const { t } = useMessages(messages);
@@ -166,6 +169,13 @@ function Queue({
 	const [flipped, setFlipped] = useState(false);
 	const [commenting, setCommenting] = useState(false);
 	const [box, setBox] = useState<Rect | undefined>(undefined);
+	// Whether the last comment just went to the agent: said in the form's place until it is read or the next step.
+	const [sent, setSent] = useState(false);
+	useEffect(() => {
+		if (!sent) return;
+		const timer = window.setTimeout(() => setSent(false), SENT_MS);
+		return () => window.clearTimeout(timer);
+	}, [sent]);
 	// Kept here, not in the commit's form: a commit of the last images takes the form away.
 	const [outcome, setOutcome] = useState<CommitOutcome | undefined>(undefined);
 	const pair = useImagePair(review, location, current, reads);
@@ -174,6 +184,7 @@ function Queue({
 	useEffect(() => {
 		setRegion(0);
 		setBox(undefined);
+		setSent(false);
 		setJump((count) => count + 1);
 	}, [current?.path]);
 	const pick = (image: ChangedImage | undefined) => {
@@ -338,7 +349,13 @@ function Queue({
 								comparison={pair.comparison}
 								flipped={flipped}
 								form={
-									box === undefined || current === undefined ? null : (
+									box === undefined || current === undefined ? (
+										sent ? (
+											<Text className={styles.committed} data-imagediff-sent="" role="status">
+												{t("sent")}
+											</Text>
+										) : null
+									) : (
 										<CommentForm
 											box={box}
 											conversation={conversation}
@@ -348,6 +365,7 @@ function Queue({
 												setCommenting(false);
 												root.current?.focus({ preventScroll: true });
 											}}
+											onSent={() => setSent(true)}
 											root={read.root}
 											session={session}
 											size={pair.next?.pixels ?? pair.old?.pixels}
@@ -360,6 +378,7 @@ function Queue({
 								old={pair.old}
 								onBox={(picked) => {
 									setBox(picked);
+									setSent(false);
 									setCommenting(false);
 								}}
 								onCommenting={setCommenting}
@@ -585,6 +604,7 @@ function CommentForm({
 	box,
 	size,
 	onDone,
+	onSent,
 }: {
 	readonly session: SessionId;
 	readonly conversation: ConversationKey;
@@ -592,7 +612,10 @@ function CommentForm({
 	readonly image: ChangedImage;
 	readonly box: Rect;
 	readonly size: { readonly width: number; readonly height: number } | undefined;
+	/** The form is done with, sent or not. */
 	readonly onDone: () => void;
+	/** The comment reached the agent. */
+	readonly onSent: () => void;
 }) {
 	const { t } = useMessages(messages);
 	const feed = useHeld(AgentConversation, { session, conversation }, NO_READ);
@@ -605,7 +628,9 @@ function CommentForm({
 		const done = await action.run((ctx: Context) =>
 			sender.submit({ parts: [said], whenBusy: "followUp", requestId: uuidv7() }, ctx),
 		);
-		if (done.kind === "done") onDone();
+		if (done.kind !== "done") return;
+		onSent();
+		onDone();
 	};
 	return (
 		<div className={styles.commentForm} data-imagediff-comment-form="">
