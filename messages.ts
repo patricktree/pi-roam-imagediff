@@ -46,7 +46,7 @@ export const messages = imagediffPlugin.messages({
 		none: "No file",
 		size: (width: number, height: number) => `${width} × ${height}`,
 		changedShare: (share: string) => `${share} of pixels differ`,
-		positional: "Too many differences to align rows: compared by position.",
+		positional: "Too much changed to detect moved content, so moved parts may be marked too.",
 		inserted: "inserted",
 		removed: "removed",
 		changed: "changed",
@@ -115,7 +115,8 @@ export const messages = imagediffPlugin.messages({
 		none: "Keine Datei",
 		size: (width: number, height: number) => `${width} × ${height}`,
 		changedShare: (share: string) => `${share} der Pixel unterscheiden sich`,
-		positional: "Zu viele Unterschiede, um Zeilen auszurichten: nach Position verglichen.",
+		positional:
+			"Zu viel hat sich geändert, um Verschobenes zu erkennen. Auch verschobene Teile können markiert sein.",
 		inserted: "eingefügt",
 		removed: "entfernt",
 		changed: "geändert",
