@@ -29,6 +29,9 @@ export type Mode = "side" | "swipe" | "onion" | "blink" | "mask";
 /** The modes in the order the control and the keys 1 to 5 give them. */
 export const MODES: readonly Mode[] = ["side", "swipe", "onion", "blink", "mask"];
 
+/** The free edge around an image in its scroller, in CSS pixels (`.scroller`'s padding): a box at the image's edge fits. */
+const EDGE = 8;
+
 /** How large the images show: fitted to the viewer's width, or a scale (1: one image pixel per CSS pixel). */
 export type Zoom = "fit" | number;
 
@@ -66,7 +69,7 @@ export function Viewer(props: ViewerProps) {
 	const stage = useRef<HTMLDivElement>(null);
 	const stageWidth = useWidth(stage);
 	// Side by side halves the width each side gets; a strip of marks and the scrollbars take some.
-	const room = Math.max(80, (mode === "side" ? stageWidth / 2 : stageWidth) - 32);
+	const room = Math.max(80, (mode === "side" ? stageWidth / 2 : stageWidth) - 32 - 2 * EDGE);
 	const scale = zoom === "fit" ? Math.min(1, room / Math.max(1, width)) : zoom;
 	const share =
 		(comparison.changedPixels /
@@ -208,8 +211,8 @@ function SideBySide({ old, next, comparison, scale, region, jump, commenting, bo
 		(from: HTMLDivElement, to: HTMLDivElement, map: (y: number) => number) => {
 			if (leading.current !== null && leading.current !== from) return;
 			leading.current = from;
-			const middle = (from.scrollTop + from.clientHeight / 2) / scale;
-			to.scrollTop = map(middle) * scale - to.clientHeight / 2;
+			const middle = (from.scrollTop + from.clientHeight / 2 - EDGE) / scale;
+			to.scrollTop = map(middle) * scale + EDGE - to.clientHeight / 2;
 			to.scrollLeft = from.scrollLeft;
 			window.clearTimeout(releaseTimer.current);
 			releaseTimer.current = window.setTimeout(() => {
@@ -618,7 +621,7 @@ function Marks({
 		};
 	}, [scroller]);
 	// A change's height in the strip: its rows at the scale, as a share of the scrolled area.
-	const share = (rows: number) => (rows * scale) / Math.max(1, view.total, height * scale);
+	const share = (pixels: number) => pixels / Math.max(1, view.total, height * scale + 2 * EDGE);
 	return (
 		// biome-ignore lint/a11y/useKeyWithClickEvents: a shortcut beside the scrollbar; n and p step through the changes
 		// biome-ignore lint/a11y/noStaticElementInteractions: as above
@@ -639,8 +642,8 @@ function Marks({
 					className={`${styles.mark} ${styles[`mark_${each.kind}`]} ${index === region ? styles.markActive : ""}`}
 					key={`${index}:${each.new.y}`}
 					style={{
-						top: `${share(each.new.y) * 100}%`,
-						height: `max(3px, ${share(Math.max(each.new.height, 1)) * 100}%)`,
+						top: `${share(each.new.y * scale + EDGE) * 100}%`,
+						height: `max(3px, ${share(Math.max(each.new.height, 1) * scale) * 100}%)`,
 					}}
 				/>
 			))}
@@ -663,8 +666,8 @@ function useScrollTo(
 		const element = scroller.current;
 		const target = latest.current;
 		if (element === null || target === undefined) return;
-		const top = (target.y + target.height / 2) * scale - element.clientHeight / 2;
-		const left = (target.x + target.width / 2) * scale - element.clientWidth / 2;
+		const top = (target.y + target.height / 2) * scale + EDGE - element.clientHeight / 2;
+		const left = (target.x + target.width / 2) * scale + EDGE - element.clientWidth / 2;
 		element.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: "smooth" });
 	}, [jump, region, scale, scroller]);
 }

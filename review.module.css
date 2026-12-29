@@ -368,6 +368,8 @@
 	flex: 1 1 0;
 	min-inline-size: 0;
 	overflow: auto;
+	/* `EDGE` in viewer.tsx: without it the scroller cuts the box of a change that reaches the image's edge. */
+	padding: 8px;
 	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
 	border-radius: var(--semantic-dimension-radius-small);
 	/* A checkerboard shows where an image is transparent. */
